@@ -1,0 +1,174 @@
+{
+  "name": "[1일차] 12 주민 안내 일괄 발송 (시트 읽기 + 반복)",
+  "nodes": [
+    {
+      "id": "d4f0c2d4-4001-4a04-9b44-001122334455",
+      "name": "수동 실행",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "d4f0c2d4-4002-4a04-9b44-001122334455",
+      "name": "주민 명단 읽기",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d4f0c2d4-4003-4a04-9b44-001122334455",
+      "name": "한 명씩 반복",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "d4f0c2d4-4004-4a04-9b44-001122334455",
+      "name": "안내문 발송",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        760,
+        140
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $json.이메일 }}",
+        "subject": "[안내] 상수도 정기 점검 일정 안내",
+        "message": "=안녕하세요, {{ $json.이름 }} 님.\n\n{{ $json.동 }} 지역 상수도 정기 점검이 아래와 같이 예정되어 안내드립니다.\n\n■ 점검일: {{ $now.plus(7, 'days').toFormat('yyyy년 MM월 dd일(EEE)') }}\n■ 점검시간: 09:00 ~ 12:00\n■ 점검 중에는 일시적으로 단수될 수 있습니다.\n\n생활에 불편을 드려 죄송합니다. 협조해 주셔서 감사합니다.\n\n○○시청 상수도사업소 드림",
+        "emailType": "text",
+        "options": {}
+      }
+    },
+    {
+      "id": "d4f0c2d4-4005-4a04-9b44-001122334455",
+      "name": "발송 완료 요약",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        760,
+        -140
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "55555555-aaaa-4005-8005-000000000001",
+              "name": "결과",
+              "value": "=총 {{ $('주민 명단 읽기').all().length }}명에게 안내문 발송을 완료했습니다.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d4f0c2d4-4006-4a04-9b44-001122334455",
+      "name": "메모",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -260
+      ],
+      "parameters": {
+        "content": "📨 시트에 정리된 주민 명단을 읽어 한 명씩 개인화된 안내문을 발송합니다.\n(대량 단체 안내에 유용)\n\n• 시트 머리글: 이름·이메일·동\n• '한 명씩 반복'은 출력이 2개입니다.\n   - done(위) → 모두 끝나면 '발송 완료 요약'\n   - loop(아래) → '안내문 발송' 후 다시 반복 노드로 연결\n• 한 번에 너무 많이 보내면 메일 한도에 걸릴 수 있어요.",
+        "height": 250,
+        "width": 520,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "수동 실행": {
+      "main": [
+        [
+          {
+            "node": "주민 명단 읽기",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "주민 명단 읽기": {
+      "main": [
+        [
+          {
+            "node": "한 명씩 반복",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "한 명씩 반복": {
+      "main": [
+        [
+          {
+            "node": "발송 완료 요약",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "안내문 발송",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "안내문 발송": {
+      "main": [
+        [
+          {
+            "node": "한 명씩 반복",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "civil-servant-n8n-course"
+  },
+  "tags": []
+}

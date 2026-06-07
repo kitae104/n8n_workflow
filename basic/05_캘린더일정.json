@@ -1,0 +1,135 @@
+{
+  "name": "[1일차] 05 캘린더 일정 자동 생성",
+  "nodes": [
+    {
+      "id": "74c6ee41-7805-4bcc-ab88-b4d3ef9732a0",
+      "name": "수동 실행",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "1ebb83fd-f335-4c1c-849b-1d1163ab0ac3",
+      "name": "샘플 민원",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ca0bd103-1dde-4c4e-ad7c-92398dfbe612",
+              "name": "이름",
+              "value": "김민지",
+              "type": "string"
+            },
+            {
+              "id": "6b4546d2-64ed-441b-bbb8-560f0ee9f5d1",
+              "name": "연락처",
+              "value": "010-2222-2222",
+              "type": "string"
+            },
+            {
+              "id": "8c3e4f9d-1179-4848-a41a-6db3bc015ca1",
+              "name": "이메일",
+              "value": "minji.kim@example.com",
+              "type": "string"
+            },
+            {
+              "id": "d2c75797-6936-4473-91ed-d519dcadb5af",
+              "name": "종류",
+              "value": "생활",
+              "type": "string"
+            },
+            {
+              "id": "f131bc71-f8d9-413e-8012-44a612196341",
+              "name": "상세설명",
+              "value": "집 앞에 쓰레기가 무단 투기되어 있습니다.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d224c175-b84d-47fa-8393-4edc6a8b6af9",
+      "name": "처리 마감 일정",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "operation": "create",
+        "calendar": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "start": "={{ $now.plus(3,'days').toISO() }}",
+        "end": "={{ $now.plus(3,'days').plus(1,'hour').toISO() }}",
+        "additionalFields": {
+          "summary": "=민원 처리 마감 - {{ $json.이름 }}"
+        }
+      }
+    },
+    {
+      "id": "ab1f576d-169a-428a-8e27-8fd5087e579e",
+      "name": "메모",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -150
+      ],
+      "parameters": {
+        "content": "📅 3일 뒤 처리 마감 일정을 캘린더에 자동 등록합니다.",
+        "height": 200,
+        "width": 400,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "수동 실행": {
+      "main": [
+        [
+          {
+            "node": "샘플 민원",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "샘플 민원": {
+      "main": [
+        [
+          {
+            "node": "처리 마감 일정",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "civil-servant-n8n-course"
+  },
+  "tags": []
+}

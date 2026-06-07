@@ -1,0 +1,374 @@
+{
+  "name": "[2일차] 프로젝트4 · 민원 접수 → 부서 자동배정 시스템",
+  "nodes": [
+    {
+      "id": "e5f0c2d4-5001-4a05-9b55-001122334455",
+      "name": "민원 입력 폼",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "formTitle": "민원 접수",
+        "formDescription": "민원이 있는 경우 이곳에서 신고하세요. 접수 후 담당 부서로 자동 배정됩니다.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "이름",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "연락처",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "이메일",
+              "requiredField": true,
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "종류",
+              "requiredField": true,
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "생활"
+                  },
+                  {
+                    "option": "음식물"
+                  },
+                  {
+                    "option": "대형"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "상세설명",
+              "requiredField": true,
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e5f0c2d4-5002-4a05-9b55-001122334455",
+      "name": "민원대장 기록",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "이름": "={{ $json.이름 }}",
+            "연락처": "={{ $json.연락처 }}",
+            "이메일": "={{ $json.이메일 }}",
+            "종류": "={{ $json.종류 }}",
+            "상세설명": "={{ $json.상세설명 }}",
+            "접수일시": "={{ $now.toFormat('yyyy년 MM월 dd일 HH시 mm분') }}"
+          },
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e5f0c2d4-5003-4a05-9b55-001122334455",
+      "name": "민원인 접수확인 메일",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        -200
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $('민원 입력 폼').item.json.이메일 }}",
+        "subject": "[접수완료] 민원이 정상 접수되었습니다",
+        "message": "=안녕하세요, {{ $('민원 입력 폼').item.json.이름 }} 님.\n\n접수하신 민원이 정상적으로 등록되었으며, 담당 부서로 자동 배정되었습니다.\n\n- 민원 종류: {{ $('민원 입력 폼').item.json.종류 }}\n- 접수 내용: {{ $('민원 입력 폼').item.json.상세설명 }}\n- 접수 일시: {{ $now.toFormat('yyyy년 MM월 dd일 HH시 mm분') }}\n\n처리에는 다소 시간이 걸릴 수 있는 점 양해 부탁드립니다.\n감사합니다.",
+        "emailType": "text",
+        "options": {}
+      }
+    },
+    {
+      "id": "e5f0c2d4-5004-4a05-9b55-001122334455",
+      "name": "종류별 분배",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        520,
+        100
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "66666666-0001-4006-8006-000000000001",
+                    "leftValue": "={{ $('민원 입력 폼').item.json.종류 }}",
+                    "rightValue": "생활",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "생활 → 환경미화과"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "66666666-0002-4006-8006-000000000002",
+                    "leftValue": "={{ $('민원 입력 폼').item.json.종류 }}",
+                    "rightValue": "음식물",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "음식물 → 자원순환과"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "66666666-0003-4006-8006-000000000003",
+                    "leftValue": "={{ $('민원 입력 폼').item.json.종류 }}",
+                    "rightValue": "대형",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "대형 → 폐기물처리팀"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      }
+    },
+    {
+      "id": "e5f0c2d4-5005-4a05-9b55-001122334455",
+      "name": "환경미화과 배정",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        -80
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "clean@example.com",
+        "subject": "=[생활폐기물] 민원 배정 - {{ $('민원 입력 폼').item.json.이름 }}",
+        "message": "=환경미화과 담당자님,\n\n생활폐기물 관련 민원이 배정되었습니다.\n\n- 접수자: {{ $('민원 입력 폼').item.json.이름 }} ({{ $('민원 입력 폼').item.json.연락처 }})\n- 내용: {{ $('민원 입력 폼').item.json.상세설명 }}\n\n확인 후 처리 부탁드립니다.",
+        "emailType": "text",
+        "options": {}
+      }
+    },
+    {
+      "id": "e5f0c2d4-5006-4a05-9b55-001122334455",
+      "name": "자원순환과 배정",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        60
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "food@example.com",
+        "subject": "=[음식물] 민원 배정 - {{ $('민원 입력 폼').item.json.이름 }}",
+        "message": "=자원순환과 담당자님,\n\n음식물폐기물 관련 민원이 배정되었습니다.\n\n- 접수자: {{ $('민원 입력 폼').item.json.이름 }} ({{ $('민원 입력 폼').item.json.연락처 }})\n- 내용: {{ $('민원 입력 폼').item.json.상세설명 }}\n\n확인 후 처리 부탁드립니다.",
+        "emailType": "text",
+        "options": {}
+      }
+    },
+    {
+      "id": "e5f0c2d4-5007-4a05-9b55-001122334455",
+      "name": "폐기물처리팀 배정",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        200
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "waste@example.com",
+        "subject": "=[대형폐기물] 민원 배정 - {{ $('민원 입력 폼').item.json.이름 }}",
+        "message": "=폐기물처리팀 담당자님,\n\n대형폐기물 관련 민원이 배정되었습니다.\n\n- 접수자: {{ $('민원 입력 폼').item.json.이름 }} ({{ $('민원 입력 폼').item.json.연락처 }})\n- 내용: {{ $('민원 입력 폼').item.json.상세설명 }}\n\n수거 일정 안내 부탁드립니다.",
+        "emailType": "text",
+        "options": {}
+      }
+    },
+    {
+      "id": "e5f0c2d4-5008-4a05-9b55-001122334455",
+      "name": "민원실 확인요청",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        340
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "minwon@example.com",
+        "subject": "=[분류필요] 민원 확인 요청 - {{ $('민원 입력 폼').item.json.이름 }}",
+        "message": "=민원실 담당자님,\n\n분류 기준에 해당하지 않는 민원이 접수되어 확인을 요청드립니다.\n\n- 접수자: {{ $('민원 입력 폼').item.json.이름 }} ({{ $('민원 입력 폼').item.json.연락처 }})\n- 종류: {{ $('민원 입력 폼').item.json.종류 }}\n- 내용: {{ $('민원 입력 폼').item.json.상세설명 }}\n\n적정 부서 배정 부탁드립니다.",
+        "emailType": "text",
+        "options": {}
+      }
+    },
+    {
+      "id": "e5f0c2d4-5009-4a05-9b55-001122334455",
+      "name": "메모",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -240
+      ],
+      "parameters": {
+        "content": "🏛️ 폼 접수 → 민원대장 기록 → (민원인 접수확인 메일) + (종류별 부서 자동배정)\n\n기초의 08 입력폼 · 03 시트기록 · 10 Switch분기 · 04 메일을 하나로 합친 응용 예제입니다.\n민원인에게는 접수 확인 메일이, 담당 부서에는 배정 메일이 동시에 발송됩니다.\n\n• 구글 시트/Gmail 연결, 부서별 메일 주소를 본인 환경에 맞게 설정하세요.",
+        "height": 200,
+        "width": 560,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "민원 입력 폼": {
+      "main": [
+        [
+          {
+            "node": "민원대장 기록",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "민원대장 기록": {
+      "main": [
+        [
+          {
+            "node": "민원인 접수확인 메일",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "종류별 분배",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "종류별 분배": {
+      "main": [
+        [
+          {
+            "node": "환경미화과 배정",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "자원순환과 배정",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "폐기물처리팀 배정",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "민원실 확인요청",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "civil-servant-n8n-course"
+  },
+  "tags": []
+}

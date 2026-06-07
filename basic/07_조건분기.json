@@ -1,0 +1,184 @@
+{
+  "name": "[1일차] 07 조건 분기 (IF)",
+  "nodes": [
+    {
+      "id": "5b2eb457-c6c7-402a-a3b6-e7c6934497ff",
+      "name": "수동 실행",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "8f544372-0662-449e-aa97-1abbfdc93918",
+      "name": "샘플 민원",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a247dcc2-056b-4509-9062-cb616aeac087",
+              "name": "종류",
+              "value": "음식물",
+              "type": "string"
+            },
+            {
+              "id": "d90ff1d6-5892-4643-936c-009b02a308a8",
+              "name": "이름",
+              "value": "김민지",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "62cf9518-008e-46d8-9eda-8ce47e39b34d",
+      "name": "음식물인가?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "9f0de591-e8a4-44f0-ae71-403bfc153fcb",
+              "leftValue": "={{ $json.종류 }}",
+              "rightValue": "음식물",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "0dbd9b67-a302-4064-9bca-ede12bd53db9",
+      "name": "음식물 담당자",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        -100
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "food@example.com",
+        "subject": "[음식물] 민원",
+        "message": "=음식물 민원: {{ $json.이름 }}",
+        "emailType": "text",
+        "options": {}
+      }
+    },
+    {
+      "id": "bcc7e2dd-8de5-41d8-9148-3680932e24a6",
+      "name": "일반 담당자",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        120
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "general@example.com",
+        "subject": "[일반] 민원",
+        "message": "=일반 민원: {{ $json.이름 }}",
+        "emailType": "text",
+        "options": {}
+      }
+    },
+    {
+      "id": "3e395912-369d-4e0c-91d8-bc406c9328eb",
+      "name": "메모",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -160
+      ],
+      "parameters": {
+        "content": "🔀 종류가 '음식물'이면 위쪽(true),\n아니면 아래쪽(false)으로 흐릅니다.",
+        "height": 200,
+        "width": 420,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "수동 실행": {
+      "main": [
+        [
+          {
+            "node": "샘플 민원",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "샘플 민원": {
+      "main": [
+        [
+          {
+            "node": "음식물인가?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "음식물인가?": {
+      "main": [
+        [
+          {
+            "node": "음식물 담당자",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "일반 담당자",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "civil-servant-n8n-course"
+  },
+  "tags": []
+}

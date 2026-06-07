@@ -1,0 +1,151 @@
+{
+  "name": "[1일차] 03 구글 시트 자동 기록",
+  "nodes": [
+    {
+      "id": "2e91b05c-0443-4818-9c1f-f379af38e27c",
+      "name": "수동 실행",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "9b9dbd5f-911f-4f5e-8f2d-7ad1a18da32f",
+      "name": "샘플 민원",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0e437910-7da0-409c-ab0e-d8e61d3c2923",
+              "name": "이름",
+              "value": "김민지",
+              "type": "string"
+            },
+            {
+              "id": "5b8b094f-817d-492c-a18e-ff8f3a3e0078",
+              "name": "연락처",
+              "value": "010-2222-2222",
+              "type": "string"
+            },
+            {
+              "id": "f79fb72b-d6cb-481e-a6b9-1fa62f6fc638",
+              "name": "이메일",
+              "value": "minji.kim@example.com",
+              "type": "string"
+            },
+            {
+              "id": "f362bba1-412c-41b3-abdf-70f981934d84",
+              "name": "종류",
+              "value": "생활",
+              "type": "string"
+            },
+            {
+              "id": "35eda182-ff64-468e-ac16-e1e7175dd696",
+              "name": "상세설명",
+              "value": "집 앞에 쓰레기가 무단 투기되어 있습니다.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "44946c1d-40c3-477b-92eb-f7013af964dc",
+      "name": "시트에 기록",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "이름": "={{ $json.이름 }}",
+            "연락처": "={{ $json.연락처 }}",
+            "이메일": "={{ $json.이메일 }}",
+            "종류": "={{ $json.종류 }}",
+            "상세설명": "={{ $json.상세설명 }}",
+            "접수일시": "={{ $now.toFormat('yyyy년 MM월 dd일 HH시 mm분') }}"
+          },
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "83a4e5d6-24df-4fd7-9e8d-2d3b64704abc",
+      "name": "메모",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -160
+      ],
+      "parameters": {
+        "content": "📊 구글 시트를 먼저 만들고(머리글: 이름·연락처·이메일·종류·상세설명·접수일시),\n노드에서 본인 시트를 선택하세요.",
+        "height": 200,
+        "width": 460,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "수동 실행": {
+      "main": [
+        [
+          {
+            "node": "샘플 민원",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "샘플 민원": {
+      "main": [
+        [
+          {
+            "node": "시트에 기록",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "civil-servant-n8n-course"
+  },
+  "tags": []
+}

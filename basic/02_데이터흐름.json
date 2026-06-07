@@ -1,0 +1,111 @@
+{
+  "name": "[1일차] 02 데이터 흐름과 표현식",
+  "nodes": [
+    {
+      "id": "8271356a-9754-407e-8d06-787c58d4bc1e",
+      "name": "수동 실행",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "17935871-d706-4e84-95ab-174efc7a3987",
+      "name": "값 만들기",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "62fe79ac-9f00-429b-9681-845c1b61d87c",
+              "name": "인사말",
+              "value": "안녕하세요, 홍길동님",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2c813020-f10d-49c0-ac6e-906f8d28c384",
+      "name": "값 가져오기",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "01eeb92e-4c44-47fd-9ed4-5785d41f0733",
+              "name": "최종문구",
+              "value": "={{ $json.인사말 }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "bc74aaaa-d607-4b62-a1cc-6d2576015b9b",
+      "name": "메모",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -140
+      ],
+      "parameters": {
+        "content": "🔗 앞 노드의 값을 {{ $json.인사말 }} 로 가져옵니다.",
+        "height": 200,
+        "width": 360,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "수동 실행": {
+      "main": [
+        [
+          {
+            "node": "값 만들기",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "값 만들기": {
+      "main": [
+        [
+          {
+            "node": "값 가져오기",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "civil-servant-n8n-course"
+  },
+  "tags": []
+}

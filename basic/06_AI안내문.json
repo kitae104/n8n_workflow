@@ -1,0 +1,153 @@
+{
+  "name": "[1일차] 06 AI 안내문 자동 생성",
+  "nodes": [
+    {
+      "id": "ec42957a-2fbb-49f4-9f8d-16dc5dfeb9ce",
+      "name": "수동 실행",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "f9da97a0-dac0-494e-949c-ee959cf7baab",
+      "name": "샘플 민원",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3a3a812f-25c8-4bb7-a61d-e6e67cc9ce76",
+              "name": "이름",
+              "value": "김민지",
+              "type": "string"
+            },
+            {
+              "id": "bdecc6e6-ed50-415e-b808-373684228156",
+              "name": "연락처",
+              "value": "010-2222-2222",
+              "type": "string"
+            },
+            {
+              "id": "b3713afb-6af2-4bf8-9061-fc5f7722da9a",
+              "name": "이메일",
+              "value": "minji.kim@example.com",
+              "type": "string"
+            },
+            {
+              "id": "da71b721-b164-4c18-9f34-097f5a90edce",
+              "name": "종류",
+              "value": "생활",
+              "type": "string"
+            },
+            {
+              "id": "9444a573-217a-477d-8716-1136cb8d99fd",
+              "name": "상세설명",
+              "value": "집 앞에 쓰레기가 무단 투기되어 있습니다.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "52c69f7c-fbca-44dc-b67c-fabe9e2fd10e",
+      "name": "AI 안내문 작성",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=당신은 친절한 시청 민원 담당 공무원입니다.\n아래 민원 접수 내용을 바탕으로, 민원인에게 보낼 정중한 '접수 확인 안내문'을 작성해 주세요.\n\n[작성 규칙]\n- 존댓말을 사용하고, 4~6문장으로 작성합니다.\n- 민원이 정상적으로 접수되었음을 안내합니다.\n- 처리에는 다소 시간이 걸릴 수 있음을 부드럽게 안내합니다.\n- 마지막은 '감사합니다.'로 끝맺습니다.\n\n[민원 접수 내용]\n- 접수자명: {{ $json.이름 }}\n- 민원 종류: {{ $json.종류 }}\n- 상세 설명: {{ $json.상세설명 }}",
+        "messages": {},
+        "batching": {}
+      }
+    },
+    {
+      "id": "a8f8f1a5-741e-4c13-ba4a-11476e4cf96b",
+      "name": "Gemini 모델",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        500,
+        220
+      ],
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      }
+    },
+    {
+      "id": "7249523e-9ed9-4008-ac54-f6e057b01214",
+      "name": "메모",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -150
+      ],
+      "parameters": {
+        "content": "🤖 Gemini API 키 연결 후 실행.\n결과는 {{ $json.text }} 로 사용합니다.",
+        "height": 200,
+        "width": 420,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "수동 실행": {
+      "main": [
+        [
+          {
+            "node": "샘플 민원",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "샘플 민원": {
+      "main": [
+        [
+          {
+            "node": "AI 안내문 작성",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini 모델": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI 안내문 작성",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "civil-servant-n8n-course"
+  },
+  "tags": []
+}

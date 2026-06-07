@@ -1,0 +1,155 @@
+{
+  "name": "[2일차] 프로젝트3 · AI 민원 자동 분류·답변 초안",
+  "nodes": [
+    {
+      "id": "76e1b804-3f1b-4dd8-b77b-da4b35290eb4",
+      "name": "민원 내용 입력",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "formTitle": "민원 내용 입력",
+        "formDescription": "분류할 민원 내용을 입력하세요.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "민원내용",
+              "requiredField": true,
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c1ff4a59-bc24-4515-ac7c-2330fe66bef8",
+      "name": "AI 분류·답변",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        280,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=당신은 민원 분류 담당 공무원입니다.\n아래 민원 내용을 읽고 다음을 작성하세요.\n\n1) 담당부서: [도로교통과 / 환경위생과 / 복지정책과 / 건축과 / 기타] 중 하나\n2) 긴급도: [높음 / 보통 / 낮음] 중 하나\n3) 답변초안: 민원인에게 보낼 정중한 답변 초안 (3~4문장, 존댓말)\n\n아래 형식 그대로만 출력하세요.\n담당부서: \n긴급도: \n답변초안: \n\n[민원 내용]\n{{ $json.민원내용 }}",
+        "messages": {},
+        "batching": {}
+      }
+    },
+    {
+      "id": "c415f304-2ccc-41ad-8d35-db9265b6e6ee",
+      "name": "Gemini 모델",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        220
+      ],
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      }
+    },
+    {
+      "id": "fd40e12b-c403-4b97-945f-e4c04b4da1af",
+      "name": "분류 결과 기록",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        540,
+        0
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "민원내용": "={{ $('민원 내용 입력').item.json.민원내용 }}",
+            "AI분류결과": "={{ $json.text }}",
+            "접수일시": "={{ $now.toFormat('yyyy년 MM월 dd일 HH시 mm분') }}"
+          },
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "639246d8-51f7-4378-99ab-fbea59e75efa",
+      "name": "메모",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -190
+      ],
+      "parameters": {
+        "content": "🗂️ 민원 입력 → AI가 담당부서·긴급도·답변초안 작성 → 시트 기록\n\n시트 머리글: 민원내용 · AI분류결과 · 접수일시",
+        "height": 140,
+        "width": 520,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "민원 내용 입력": {
+      "main": [
+        [
+          {
+            "node": "AI 분류·답변",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini 모델": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI 분류·답변",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI 분류·답변": {
+      "main": [
+        [
+          {
+            "node": "분류 결과 기록",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "civil-servant-n8n-course"
+  },
+  "tags": []
+}

@@ -1,0 +1,302 @@
+{
+  "name": "[1일차] 10 민원 종류별 자동 분배 (Switch)",
+  "nodes": [
+    {
+      "id": "b2f0c2d4-2001-4a02-9b22-001122334455",
+      "name": "수동 실행",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "b2f0c2d4-2002-4a02-9b22-001122334455",
+      "name": "샘플 민원",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "22222222-aaaa-4002-8002-000000000001",
+              "name": "이름",
+              "value": "김민지",
+              "type": "string"
+            },
+            {
+              "id": "22222222-aaaa-4002-8002-000000000002",
+              "name": "종류",
+              "value": "대형",
+              "type": "string"
+            },
+            {
+              "id": "22222222-aaaa-4002-8002-000000000003",
+              "name": "상세설명",
+              "value": "사용하지 않는 책상과 의자를 버리고 싶습니다.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b2f0c2d4-2003-4a02-9b22-001122334455",
+      "name": "민원 종류 분류",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "33333333-0001-4003-8003-000000000001",
+                    "leftValue": "={{ $json.종류 }}",
+                    "rightValue": "생활",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "생활 → 환경미화과"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "33333333-0002-4003-8003-000000000002",
+                    "leftValue": "={{ $json.종류 }}",
+                    "rightValue": "음식물",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "음식물 → 자원순환과"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "33333333-0003-4003-8003-000000000003",
+                    "leftValue": "={{ $json.종류 }}",
+                    "rightValue": "대형",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "대형 → 폐기물처리팀"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      }
+    },
+    {
+      "id": "b2f0c2d4-2004-4a02-9b22-001122334455",
+      "name": "환경미화과",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        -180
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "clean@example.com",
+        "subject": "=[생활폐기물] 민원 배정 - {{ $json.이름 }}",
+        "message": "=환경미화과 담당자님,\n\n생활폐기물 관련 민원이 배정되었습니다.\n\n- 접수자: {{ $json.이름 }}\n- 내용: {{ $json.상세설명 }}\n\n확인 후 처리 부탁드립니다.",
+        "emailType": "text",
+        "options": {}
+      }
+    },
+    {
+      "id": "b2f0c2d4-2005-4a02-9b22-001122334455",
+      "name": "자원순환과",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        -40
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "food@example.com",
+        "subject": "=[음식물] 민원 배정 - {{ $json.이름 }}",
+        "message": "=자원순환과 담당자님,\n\n음식물폐기물 관련 민원이 배정되었습니다.\n\n- 접수자: {{ $json.이름 }}\n- 내용: {{ $json.상세설명 }}\n\n확인 후 처리 부탁드립니다.",
+        "emailType": "text",
+        "options": {}
+      }
+    },
+    {
+      "id": "b2f0c2d4-2006-4a02-9b22-001122334455",
+      "name": "폐기물처리팀",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        100
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "waste@example.com",
+        "subject": "=[대형폐기물] 민원 배정 - {{ $json.이름 }}",
+        "message": "=폐기물처리팀 담당자님,\n\n대형폐기물 관련 민원이 배정되었습니다.\n\n- 접수자: {{ $json.이름 }}\n- 내용: {{ $json.상세설명 }}\n\n수거 일정 안내 부탁드립니다.",
+        "emailType": "text",
+        "options": {}
+      }
+    },
+    {
+      "id": "b2f0c2d4-2007-4a02-9b22-001122334455",
+      "name": "민원실(기타)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        240
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "minwon@example.com",
+        "subject": "=[분류필요] 민원 확인 요청 - {{ $json.이름 }}",
+        "message": "=민원실 담당자님,\n\n분류 기준에 해당하지 않는 민원이 접수되어 확인을 요청드립니다.\n\n- 접수자: {{ $json.이름 }}\n- 종류: {{ $json.종류 }}\n- 내용: {{ $json.상세설명 }}\n\n적정 부서 배정 부탁드립니다.",
+        "emailType": "text",
+        "options": {}
+      }
+    },
+    {
+      "id": "b2f0c2d4-2008-4a02-9b22-001122334455",
+      "name": "메모",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        240,
+        -220
+      ],
+      "parameters": {
+        "content": "🔀 Switch 는 IF 보다 갈래가 많은 분기입니다.\n민원 '종류' 값에 따라 담당 부서가 자동으로 나뉘어 메일이 발송됩니다.\n\n• 생활 → 환경미화과\n• 음식물 → 자원순환과\n• 대형 → 폐기물처리팀\n• 그 외 → 민원실(기타) ← 어디에도 안 맞을 때\n\n'샘플 민원'의 종류 값을 바꿔가며 실행해 보세요.",
+        "height": 240,
+        "width": 500,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "수동 실행": {
+      "main": [
+        [
+          {
+            "node": "샘플 민원",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "샘플 민원": {
+      "main": [
+        [
+          {
+            "node": "민원 종류 분류",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "민원 종류 분류": {
+      "main": [
+        [
+          {
+            "node": "환경미화과",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "자원순환과",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "폐기물처리팀",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "민원실(기타)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "civil-servant-n8n-course"
+  },
+  "tags": []
+}

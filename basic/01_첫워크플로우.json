@@ -1,0 +1,77 @@
+{
+  "name": "[1일차] 01 첫 워크플로우",
+  "nodes": [
+    {
+      "id": "5c7b32dc-826b-4230-b2aa-ea5996c94464",
+      "name": "수동 실행",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "c5a5b007-c540-4253-aaca-95d43dfb5c87",
+      "name": "값 만들기",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "652cb4e2-c7a5-4870-89fc-99c9e0c04b3d",
+              "name": "인사말",
+              "value": "안녕하세요, 홍길동님",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e1fa0569-b318-49d6-974c-623c22e18e9a",
+      "name": "메모",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -140
+      ],
+      "parameters": {
+        "content": "⚡ 수동 실행 → 값 만들기\n실행 버튼을 누르면 '인사말' 값이 생성됩니다.",
+        "height": 200,
+        "width": 300,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "수동 실행": {
+      "main": [
+        [
+          {
+            "node": "값 만들기",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "civil-servant-n8n-course"
+  },
+  "tags": []
+}

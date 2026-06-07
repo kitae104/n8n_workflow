@@ -1,0 +1,121 @@
+{
+  "name": "[1일차] 08 입력 폼 만들기",
+  "nodes": [
+    {
+      "id": "9508acda-3dcf-4f0e-91e2-892506e08b11",
+      "name": "민원 입력 폼",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "formTitle": "민원 접수",
+        "formDescription": "민원이 있는 경우 이곳에서 신고하세요.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "이름",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "연락처",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "이메일",
+              "requiredField": true,
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "종류",
+              "requiredField": true,
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "생활"
+                  },
+                  {
+                    "option": "음식물"
+                  },
+                  {
+                    "option": "대형"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "상세설명",
+              "requiredField": true,
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7c3cd70d-0098-4fb5-80fc-36be79543d09",
+      "name": "입력 내용 정리",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        280,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dbeaf34d-2810-4a0b-a9a9-748a9b4d7997",
+              "name": "정리",
+              "value": "=[{{ $json.종류 }}] {{ $json.이름 }} / {{ $json.상세설명 }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5eca79e6-cd8b-41a1-9b9d-09dd0aaec95a",
+      "name": "메모",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -160
+      ],
+      "parameters": {
+        "content": "📝 폼을 제출하면 입력값이 데이터로 들어옵니다.\nExecute step 으로 폼 주소를 열어보세요.",
+        "height": 200,
+        "width": 420,
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "민원 입력 폼": {
+      "main": [
+        [
+          {
+            "node": "입력 내용 정리",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateId": "civil-servant-n8n-course"
+  },
+  "tags": []
+}
